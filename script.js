@@ -1,115 +1,61 @@
-// 1. Dynamic Data for Sathana's Portfolio
-const skills = ["HTML5", "CSS3", "JavaScript (ES6+)", "Responsive Design", "DOM Manipulation", "Git & GitHub"];
+const searchBtn = document.getElementById("searchBtn");
+const cityInput = document.getElementById("cityInput");
 
-const projects = [
-    {
-        title: "Interactive To-Do App",
-        category: "js",
-        description: "A task manager built with JavaScript that saves tasks to LocalStorage."
-    },
-    {
-        title: "Personal Portfolio Website",
-        category: "web",
-        description: "Responsive portfolio website featuring dark mode and smooth animations."
-    },
-    {
-        title: "Weather Dashboard",
-        category: "js",
-        description: "Fetches live weather data using JavaScript Fetch API."
-    },
-    {
-        title: "Restaurant Landing Page",
-        category: "web",
-        description: "Modern layout designed with CSS Grid and Flexbox."
-    }
-];
+async function checkWeather(city) {
+    try {
+        // 1. Get Latitude and Longitude for the entered city
+        const geoUrl = `https://open-meteo.com{city}&count=1&language=en&format=json`;
+        const geoResponse = await fetch(geoUrl);
+        const geoData = await geoResponse.json();
 
-// 2. Typing Animation in Hero Section
-const roles = ["Web Developer", "Frontend Designer", "JavaScript Enthusiast"];
-let roleIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
-const typingElement = document.getElementById("typing-text");
+        if (!geoData.results || geoData.results.length === 0) {
+            document.getElementById("errorMsg").style.display = "block";
+            document.getElementById("weatherBox").style.display = "none";
+            return;
+        }
 
-function typeEffect() {
-    const currentRole = roles[roleIndex];
-    if (isDeleting) {
-        typingElement.textContent = currentRole.substring(0, charIndex - 1);
-        charIndex--;
-    } else {
-        typingElement.textContent = currentRole.substring(0, charIndex + 1);
-        charIndex++;
-    }
+        const { latitude, longitude, name, country } = geoData.results[0];
 
-    if (!isDeleting && charIndex === currentRole.length) {
-        isDeleting = true;
-        setTimeout(typeEffect, 1500);
-    } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        roleIndex = (roleIndex + 1) % roles.length;
-        setTimeout(typeEffect, 400);
-    } else {
-        setTimeout(typeEffect, isDeleting ? 50 : 100);
+        // 2. Get Weather data using the coordinates
+        const weatherUrl = `https://open-meteo.com{latitude}&longitude=${longitude}&current_weather=true`;
+        const weatherResponse = await fetch(weatherUrl);
+        const weatherData = await weatherResponse.json();
+
+        // 3. Update the HTML with the fetched data
+        document.getElementById("cityName").innerHTML = `${name}, ${country}`;
+        document.getElementById("temp").innerHTML = Math.round(weatherData.current_weather.temperature) + "°C";
+        document.getElementById("wind").innerHTML = weatherData.current_weather.windspeed + " km/h";
+        document.getElementById("condition").innerHTML = getWeatherDescription(weatherData.current_weather.weathercode);
+
+        document.getElementById("weatherBox").style.display = "block";
+        document.getElementById("errorMsg").style.display = "none";
+
+    } catch (error) {
+        console.error("Error fetching weather:", error);
     }
 }
-typeEffect();
 
-// 3. Render Skills Dynamically
-const skillsContainer = document.getElementById("skills-container");
-skills.forEach(skill => {
-    const span = document.createElement("span");
-    span.className = "skill-tag";
-    span.textContent = skill;
-    skillsContainer.appendChild(span);
-});
-
-// 4. Render & Filter Projects
-const projectsContainer = document.getElementById("projects-container");
-const filterButtons = document.querySelectorAll(".filter-btn");
-
-function displayProjects(filter) {
-    projectsContainer.innerHTML = "";
-    const filtered = filter === "all" ? projects : projects.filter(p => p.category === filter);
-
-    filtered.forEach(project => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-            <h3>${project.title}</h3>
-            <p>${project.description}</p>
-        `;
-        projectsContainer.appendChild(card);
-    });
+// Helper function to convert weather codes into text
+function getWeatherDescription(code) {
+    if (code === 0) return "Clear Sky ☀️";
+    if (code >= 1 && code <= 3) return "Partly Cloudy ⛅";
+    if (code >= 45 && code <= 48) return "Foggy 🌫️";
+    if (code >= 51 && code <= 67) return "Rainy 🌧️";
+    if (code >= 71 && code <= 77) return "Snowy ❄️";
+    if (code >= 80 && code <= 99) return "Thunderstorm ⛈️";
+    return "Moderate Weather";
 }
-displayProjects("all");
 
-filterButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelector(".filter-btn.active").classList.remove("active");
-        btn.classList.add("active");
-        displayProjects(btn.dataset.filter);
-    });
+// Search on button click
+searchBtn.addEventListener("click", () => {
+    if (cityInput.value.trim() !== "") {
+        checkWeather(cityInput.value.trim());
+    }
 });
 
-// 5. Dark / Light Mode Toggle
-const themeToggle = document.getElementById("theme-toggle");
-themeToggle.addEventListener("click", () => {
-    document.body.classList.toggle("dark-mode");
-    const isDark = document.body.classList.contains("dark-mode");
-    themeToggle.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+// Search on pressing 'Enter' key
+cityInput.addEventListener("keypress", (event) => {
+    if (event.key === "Enter" && cityInput.value.trim() !== "") {
+        checkWeather(cityInput.value.trim());
+    }
 });
-
-// 6. Contact Form Submission Handler
-const contactForm = document.getElementById("contact-form");
-const formStatus = document.getElementById("form-status");
-
-contactForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    const visitorName = document.getElementById("name").value;
-    formStatus.textContent = `Thank you, ${visitorName}! Your message has been sent to Sathana.`;
-    contactForm.reset();
-});
-
-// 7. Auto-update Footer Year
-document.getElementById("year").textContent = new Date().getFullYear();
-

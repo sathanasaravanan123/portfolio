@@ -1,55 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://thymeleaf.org">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sathana | Portfolio</title>
-    <link rel="stylesheet" href="/style.css">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <nav>
-            <div class="logo" th:text="${name}">Sathana</div>
-            <ul>
-                <li><a href="#about">About</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
-
-    <section class="hero">
-        <h1>Hi, I'm <span th:text="${name}">Sathana</span></h1>
-        <p th:text="${role}">Java & Web Developer</p>
-        <a href="#projects" class="btn">View My Work</a>
-    </section>
-
-    <section id="about" class="container">
-        <h2>About Me</h2>
-        <p>Hello! I am Sathana, a passionate developer skilled in building backend applications with Java and responsive websites with HTML and CSS.</p>
-    </section>
-
-    <section id="projects" class="container">
-        <h2>Projects</h2>
-        <div class="project-grid">
-            <div class="card">
-                <h3>Project One</h3>
-                <p>A full-stack web application built using Java Spring Boot, HTML, and CSS.</p>
-            </div>
-            <div class="card">
-                <h3>Project Two</h3>
-                <p>A responsive business landing page designed with modern CSS Grid and Flexbox.</p>
+    <div class="card">
+        <div class="search">
+            <input type="text" id="cityInput" placeholder="Enter city name (e.g., Chennai)" spellcheck="false">
+            <button id="searchBtn">Search</button>
+        </div>
+        <div class="error" id="errorMsg" style="display: none;">
+            <p>Invalid city name. Try again!</p>
+        </div>
+        <div class="weather" id="weatherBox" style="display: none;">
+            <h1 class="temp" id="temp">--°C</h1>
+            <h2 class="city" id="cityName">City Name</h2>
+            <p class="condition" id="condition">Clear Sky</p>
+            <div class="details">
+                <div class="col">
+                    <p class="wind" id="wind">-- km/h</p>
+                    <p>Wind Speed</p>
+                </div>
             </div>
         </div>
-    </section>
+    </div>
 
-    <section id="contact" class="container">
-        <h2>Contact</h2>
-        <p>Email: sathana@example.com</p>
-    </section>
-
-    <footer>
-        <p>&copy; 2026 <span th:text="${name}">Sathana</span>. All rights reserved.</p>
-    </footer>
+    <script src="script.js"></script>
 </body>
 </html>
